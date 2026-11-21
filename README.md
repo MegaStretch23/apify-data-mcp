@@ -1,0 +1,36 @@
+# apify-data-mcp
+
+A small MCP server (Python standard library only, stdio) that gives an AI agent five data tools. Each tool runs a pay-per-event Apify actor and returns the rows.
+
+| tool | what it returns | actor |
+|---|---|---|
+| `sec_13d_13g_stakes` | who crossed 5% of a US public company: percent, shares, Item 4 purpose, activist flag | [sec-13d-13g-ownership-stakes](https://apify.com/johnveds15/sec-13d-13g-ownership-stakes?utm_source=github&utm_campaign=mcp) |
+| `sec_form4_insider_clusters` | stocks where 3+ insiders bought in one window, 10b5-1 flag, titles | [sec-form4-insider-clusters](https://apify.com/johnveds15/sec-form4-insider-clusters?utm_source=github&utm_campaign=mcp) |
+| `sec_8k_material_events` | 8-K filings with item codes, severity, exhibit links | [sec-8k-material-events](https://apify.com/johnveds15/sec-8k-material-events?utm_source=github&utm_campaign=mcp) |
+| `telegram_channel_posts` | posts from public Telegram channels, no login | [telegram-channel-scraper](https://apify.com/johnveds15/telegram-channel-scraper?utm_source=github&utm_campaign=mcp) |
+| `us_building_permits` | new permits in 6 US cities, tagged by trade | [us-building-permit-leads](https://apify.com/johnveds15/us-building-permit-leads?utm_source=github&utm_campaign=mcp) |
+
+## Cost
+You pay Apify's per-event price on your own Apify account (for example Telegram posts are $0.002 each). Every tool has a `maxItems` cap. Apify's free plan credit covers trial runs.
+
+## Setup
+1. Make an Apify API token: https://console.apify.com/settings/integrations
+2. Add the server to your MCP client (Claude Desktop, Claude Code, Cursor...):
+
+```json
+{"mcpServers": {"apify-data": {"command": "python3", "args": ["/path/to/apify_data_mcp.py"], "env": {"APIFY_TOKEN": "your-token"}}}}
+```
+
+The SEC tools need `secContactEmail` (your own address; the SEC requires every automated client to identify itself).
+
+## Example
+Call `telegram_channel_posts` with `{"channels": ["telegram"], "maxMessagesPerChannel": 2}`. Real row from a run:
+
+```json
+{"channel": "telegram", "messageId": 460, "url": "https://t.me/telegram/460", "date": "2026-08-26T19:12:34+00:00", "views": 2680000, "text": "For all the info from today's update ..."}
+```
+
+Free sample datasets of the SEC and permit output: https://huggingface.co/JohnVeds15
+
+## Tests
+`python -m pytest` (7 tests, no network). MIT license.
