@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MegaStretch23/apify-data-mcp",
+  "title": "Apify Data: SEC filings, Telegram, permits",
+  "description": "SEC filings, Telegram posts and US building permits via paid, pay-per-event Apify actors.",
+  "version": "0.1.1",
+  "repository": {
+    "url": "https://github.com/MegaStretch23/apify-data-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/MegaStretch23/apify-data-mcp/releases/download/v0.1.1/apify-data-mcp.mcpb",
+      "fileSha256": "9fc94752be8dc3f27df54da8b545ccd1d5aab99591e81f8e6d26ab2bf7c83ecb",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "APIFY_TOKEN",
+          "description": "Your Apify API token; actor runs are billed to your account.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
