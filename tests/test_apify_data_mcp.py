@@ -40,3 +40,20 @@ def test_http_error_reported():
     def op(req, timeout=0): raise urllib.error.HTTPError("u", 402, "x", {}, io.BytesIO(b"limit"))
     r = call({"id": 4, "method": "tools/call", "params": {"name": "us_building_permits", "arguments": {"cities": ["austin"]}}}, opener=op)
     assert r["result"]["isError"] and "402" in r["result"]["content"][0]["text"]
+
+def _capture(name, args):
+    seen = {}
+    def op(req, timeout=0):
+        seen.update(url=req.full_url, body=json.loads(req.data), auth=req.get_header("Authorization"))
+        return R(b"[]")
+    call({"id": 5, "method": "tools/call", "params": {"name": name, "arguments": args}}, opener=op)
+    return seen
+
+def test_permit_cap_reaches_the_actor():
+    assert _capture("us_building_permits", {"cities": ["austin"]})["body"]["maxResults"] == 50
+    got = _capture("us_building_permits", {"cities": ["austin"], "maxItems": 3})
+    assert got["body"]["maxResults"] == 3 and "maxItems" not in got["body"]
+
+def test_token_in_header_and_sec_cost_cap_passed_through():
+    got = _capture("sec_8k_material_events", {"secContactEmail": "a@example.com", "maxFilings": 20})
+    assert got["auth"] == "Bearer t" and "token=" not in got["url"] and got["body"]["maxFilings"] == 20

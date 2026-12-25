@@ -5,14 +5,15 @@ You pay Apify's per-event price on YOUR Apify account: set APIFY_TOKEN. Nothing 
 from __future__ import annotations
 import json, os, sys, urllib.error, urllib.parse, urllib.request
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 OWNER = "johnveds15"
 EMAIL_NOTE = "secContactEmail: your own contact email, required by the SEC's fair-access policy (sent only to sec.gov)."
 
 def _sec(desc, extra=None):
     props = {"secContactEmail": {"type": "string", "description": EMAIL_NOTE},
              "lookbackDays": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Days of EDGAR indices to sweep back from today."},
-             "maxItems": {"type": "integer", "minimum": 1, "maximum": 500, "default": 50, "description": "Max rows returned (caps cost)."}}
+             "maxFilings": {"type": "integer", "minimum": 1, "maximum": 5000, "description": "Max filings parsed. This is the cost cap: each parsed filing is billed."},
+             "maxItems": {"type": "integer", "minimum": 1, "maximum": 500, "default": 50, "description": "Max rows returned. Does not cap cost; use maxFilings for that."}}
     props.update(extra or {})
     return {"type": "object", "properties": props, "required": ["secContactEmail"]}
 
@@ -34,16 +35,18 @@ TOOLS = {
    "description": "New US building permits (contractor leads) from NYC, Los Angeles, Chicago, San Francisco, Austin, Seattle, tagged by trade (roofing, solar, HVAC, pool, ADU). Billed per permit.",
    "schema": {"type": "object", "properties": {"cities": {"type": "array", "items": {"type": "string", "enum": ["nyc", "los-angeles", "chicago", "san-francisco", "austin", "seattle"]}},
        "lookbackDays": {"type": "integer", "minimum": 1, "maximum": 90}, "trades": {"type": "array", "items": {"type": "string"}},
-       "maxItems": {"type": "integer", "default": 50}}, "required": ["cities"]}},
+       "maxItems": {"type": "integer", "minimum": 1, "default": 50, "description": "Max permits fetched. This is the cost cap: each permit is billed."}}, "required": ["cities"]}},
 }
 
 def run_actor(tool: str, args: dict, token: str, opener=urllib.request.urlopen) -> list:
     spec = TOOLS[tool]
     body = {k: v for k, v in args.items() if k != "maxItems"}
     limit = int(args.get("maxItems") or args.get("maxMessagesPerChannel") or 50)
-    q = urllib.parse.urlencode({"token": token, "limit": limit, "format": "json"})
+    if tool == "us_building_permits":
+        body["maxResults"] = limit  # billed per permit; the actor's own default is 1000
+    q = urllib.parse.urlencode({"limit": limit, "format": "json"})
     url = f"https://api.apify.com/v2/acts/{OWNER}~{spec['actor']}/run-sync-get-dataset-items?{q}"
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
     with opener(req, timeout=290) as r:
         return json.loads(r.read().decode())
 

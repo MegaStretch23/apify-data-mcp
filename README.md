@@ -10,8 +10,13 @@ A small MCP server (Python standard library only, stdio) that gives an AI agent 
 | `telegram_channel_posts` | posts from public Telegram channels, no login | [telegram-channel-scraper](https://apify.com/johnveds15/telegram-channel-scraper?utm_source=github&utm_campaign=mcp) |
 | `us_building_permits` | new permits in 6 US cities, tagged by trade | [us-building-permit-leads](https://apify.com/johnveds15/us-building-permit-leads?utm_source=github&utm_campaign=mcp) |
 
+## Try it on Glama
+[![MegaStretch23/apify-data-mcp MCP server](https://glama.ai/mcp/servers/MegaStretch23/apify-data-mcp/badges/score.svg)](https://glama.ai/mcp/servers/MegaStretch23/apify-data-mcp)
+
+The [Glama listing](https://glama.ai/mcp/servers/MegaStretch23/apify-data-mcp) shows the server's tools and quality score. You can also try a server with [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Cost
-You pay Apify's per-event price on your own Apify account (for example Telegram posts are $0.002 each). Every tool has a `maxItems` cap. Apify's free plan credit covers trial runs.
+You pay Apify's per-event price on your own Apify account (for example Telegram posts are $0.002 each). Cost caps: `maxItems` on building permits (default 50), `maxMessagesPerChannel` on Telegram (default 50) and `maxFilings` on the SEC tools (each parsed filing is billed). Apify's free plan credit covers trial runs.
 
 ## Setup
 1. Make an Apify API token: https://console.apify.com/settings/integrations
@@ -33,4 +38,4 @@ Call `telegram_channel_posts` with `{"channels": ["telegram"], "maxMessagesPerCh
 Free sample datasets of the SEC and permit output: https://huggingface.co/JohnVeds15
 
 ## Tests
-`python -m pytest` (7 tests, no network). MIT license.
+`python -m pytest` (9 tests, no network). MIT license.
