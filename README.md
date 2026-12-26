@@ -39,3 +39,11 @@ Free sample datasets of the SEC and permit output: https://huggingface.co/JohnVe
 
 ## Tests
 `python -m pytest` (9 tests, no network). MIT license.
+
+## Apify Store examples
+
+Open a saved example to see its input fields and filters before setting up the MCP server.
+
+- [8-K cyber, restatement and delisting alerts](https://apify.com/johnveds15/sec-8k-material-events/examples/8k-cyber-restatement-delisting?utm_source=github&utm_medium=readme&utm_campaign=mcp-examples) shows how to narrow SEC 8-K filings to those event types.
+- [Insider cluster buying from SEC Form 4](https://apify.com/johnveds15/sec-form4-insider-clusters/examples/insider-cluster-buying?utm_source=github&utm_medium=readme&utm_campaign=mcp-examples) shows how to look for groups of insiders buying shares.
+- [Roofing permit leads in six US cities](https://apify.com/johnveds15/us-building-permit-leads/examples/roofing-permit-leads?utm_source=github&utm_medium=readme&utm_campaign=mcp-examples) shows how to filter building permits by trade.
